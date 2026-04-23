@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MNQ Trading Journal — Derrick Henderson</title>
+<style>
+:root{--bg0:#0d1117;--bg1:#161b22;--bg2:#21262d;--bdr:#30363d;--t1:#e6edf3;--t2:#8b949e;--acc:#58a6ff;--grn:#3fb950;--red:#f85149;--ylw:#d29922;--pur:#bc8cff;--grn-bg:rgba(63,185,80,.15);--red-bg:rgba(248,81,73,.15)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;background:var(--bg0);color:var(--t1);line-height:1.5}
+.hdr{background:var(--bg1);border-bottom:1px solid var(--bdr);padding:14px 24px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.hdr h1{font-size:20px;font-weight:600}.hdr h1 span{color:var(--acc)}
+.hdr-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.acct-toggle{display:flex;border:1px solid var(--bdr);border-radius:6px;overflow:hidden;margin-right:8px}
+.acct-btn{padding:6px 14px;background:var(--bg2);color:var(--t2);border:none;cursor:pointer;font-size:12px;font-weight:600;transition:.2s}
+.acct-btn.active{background:var(--acc);color:#fff}.acct-btn:hover:not(.active){background:var(--bdr)}
+.container{max-width:1440px;margin:0 auto;padding:24px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--bdr);margin-bottom:24px}
+.tab{padding:10px 20px;background:none;border:none;color:var(--t2);cursor:pointer;font-size:14px;font-weight:500;border-bottom:2px solid transparent;transition:.2s}
+.tab:hover{color:var(--t1)}.tab.active{color:var(--acc);border-bottom-color:var(--acc)}
+.tc{display:none}.tc.active{display:block}
+.btn{padding:8px 16px;border-radius:6px;border:1px solid var(--bdr);background:var(--bg2);color:var(--t1);cursor:pointer;font-size:13px;font-weight:500;transition:.2s;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{background:var(--bdr)}.btn-p{background:#238636;border-color:#2ea043}.btn-p:hover{background:#2ea043}
+.btn-d{background:#da3633;border-color:var(--red)}.btn-d:hover{background:var(--red)}
+.btn-a{background:#1f6feb;border-color:#388bfd}.btn-a:hover{background:#388bfd}.btn-sm{padding:4px 10px;font-size:12px}
+.sec{background:var(--bg1);border:1px solid var(--bdr);border-radius:8px;padding:20px;margin-bottom:24px}
+.sec h3{font-size:15px;margin-bottom:12px}.sec p{font-size:13px;color:var(--t2);margin-bottom:12px}
+textarea{width:100%;min-height:120px;background:var(--bg0);border:1px solid var(--bdr);border-radius:6px;color:var(--t1);padding:12px;font-family:Consolas,Monaco,monospace;font-size:12px;resize:vertical}
+textarea:focus{outline:none;border-color:var(--acc)}
+.imp-act{display:flex;gap:8px;margin-top:12px;align-items:center;flex-wrap:wrap}
+.imp-st{font-size:13px;color:var(--t2);margin-left:12px}
+.tw{overflow-x:auto;border:1px solid var(--bdr);border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:var(--bg2);padding:10px 12px;text-align:left;font-weight:600;color:var(--t2);font-size:11px;text-transform:uppercase;letter-spacing:.5px;white-space:nowrap;border-bottom:1px solid var(--bdr);cursor:pointer;user-select:none}
+th:hover{color:var(--t1)}
+td{padding:10px 12px;border-bottom:1px solid var(--bdr);white-space:nowrap}
+tr:hover td{background:rgba(88,166,255,.04)}
+.pnl-pos{color:var(--grn);font-weight:600}.pnl-neg{color:var(--red);font-weight:600}
+.dir-l{background:var(--grn-bg);color:var(--grn);padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600}
+.dir-s{background:var(--red-bg);color:var(--red);padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600}
+.tag{display:inline-block;padding:2px 8px;border-radius:12px;font-size:11px;font-weight:500;margin:1px 2px}
+.tag-ses{background:rgba(188,140,255,.15);color:var(--pur)}.tag-set{background:rgba(88,166,255,.15);color:var(--acc)}
+.tag-mis{background:var(--red-bg);color:var(--red)}.tag-auto{background:rgba(210,153,34,.15);color:var(--ylw);border:1px dashed var(--ylw)}
+.tag-acct-paper{background:rgba(88,166,255,.15);color:var(--acc);font-size:10px}.tag-acct-live{background:var(--grn-bg);color:var(--grn);font-size:10px}
+.mo{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.6);z-index:200;justify-content:center;align-items:center}.mo.active{display:flex}
+.modal{background:var(--bg1);border:1px solid var(--bdr);border-radius:12px;width:640px;max-height:90vh;overflow-y:auto;padding:24px}
+.modal h3{font-size:16px;margin-bottom:20px;padding-bottom:12px;border-bottom:1px solid var(--bdr)}
+.fg{margin-bottom:14px}.fg label{display:block;font-size:12px;font-weight:600;color:var(--t2);margin-bottom:5px;text-transform:uppercase;letter-spacing:.5px}
+.fg input,.fg select,.fg textarea{width:100%;padding:8px 12px;background:var(--bg0);border:1px solid var(--bdr);border-radius:6px;color:var(--t1);font-size:13px}
+.fg input:focus,.fg select:focus,.fg textarea:focus{outline:none;border-color:var(--acc)}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:12px}.fr3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.cbg{display:flex;flex-wrap:wrap;gap:8px}
+.cbg label{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--t1);text-transform:none;letter-spacing:0;font-weight:400;cursor:pointer;padding:4px 10px;border:1px solid var(--bdr);border-radius:6px;transition:.2s}
+.cbg label:hover{border-color:var(--acc)}.cbg input:checked+span{color:var(--acc)}
+.ma{display:flex;justify-content:flex-end;gap:8px;margin-top:20px;padding-top:16px;border-top:1px solid var(--bdr)}
+.sg{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-bottom:24px}
+.sc{background:var(--bg1);border:1px solid var(--bdr);border-radius:8px;padding:16px}
+.sc .sl{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--t2);margin-bottom:4px}.sc .sv{font-size:24px;font-weight:700}.sc .ss{font-size:12px;color:var(--t2);margin-top:4px}
+.cg{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px}
+.cc{background:var(--bg1);border:1px solid var(--bdr);border-radius:8px;padding:20px}.cc h4{font-size:14px;margin-bottom:16px;color:var(--t2)}
+.bc{display:flex;flex-direction:column;gap:8px}.br{display:flex;align-items:center;gap:12px}
+.bl{width:120px;font-size:12px;color:var(--t2);text-align:right;flex-shrink:0}
+.bt{flex:1;height:24px;background:var(--bg0);border-radius:4px;overflow:hidden}
+.bf{height:100%;border-radius:4px;transition:width .5s;display:flex;align-items:center;padding-left:8px;font-size:11px;font-weight:600;min-width:fit-content}
+.bf.g{background:var(--grn);color:#fff}.bf.r{background:var(--red);color:#fff}.bf.b{background:var(--acc);color:#fff}
+.fb{display:flex;gap:12px;margin-bottom:16px;flex-wrap:wrap;align-items:center}
+.fb select,.fb input{padding:6px 12px;background:var(--bg1);border:1px solid var(--bdr);border-radius:6px;color:var(--t1);font-size:13px}
+.tc-count{font-size:13px;color:var(--t2);margin-left:auto}
+.fab{position:fixed;bottom:24px;right:24px;width:48px;height:48px;border-radius:50%;background:#238636;border:none;color:#fff;font-size:24px;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.4);z-index:50;transition:transform .2s}.fab:hover{transform:scale(1.1);background:#2ea043}
+.empty{text-align:center;padding:60px 20px;color:var(--t2)}.empty h3{font-size:18px;margin-bottom:8px;color:var(--t1)}.empty p{font-size:14px}
+.eq-canvas{width:100%;height:220px}
+.mis-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin-bottom:24px}
+.mis-card{background:var(--bg1);border:1px solid var(--bdr);border-radius:8px;padding:16px;cursor:pointer;transition:all .2s}
+.mis-card:hover{border-color:var(--acc);transform:translateY(-2px)}.mis-card.expanded{border-color:var(--acc)}
+.mis-card-head{display:flex;justify-content:space-between;align-items:center}
+.mis-card-name{font-size:14px;font-weight:600}.mis-card-count{font-size:20px;font-weight:700}
+.mis-card-stats{display:flex;gap:16px;margin-top:8px;font-size:12px;color:var(--t2)}
+.mis-card-trades{margin-top:12px;border-top:1px solid var(--bdr);padding-top:12px;display:none;max-height:300px;overflow-y:auto}
+.mis-card.expanded .mis-card-trades{display:block}
+.mis-trade-row{padding:8px;border-bottom:1px solid var(--bdr);font-size:12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.mis-trade-row:last-child{border-bottom:none}
+.mis-trade-info{flex:1;min-width:0}.mis-trade-note{font-size:11px;color:var(--t2);margin-top:2px;white-space:normal}
+@media(max-width:900px){.cg{grid-template-columns:1fr}.sg{grid-template-columns:repeat(2,1fr)}}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-track{background:var(--bg0)}::-webkit-scrollbar-thumb{background:var(--bdr);border-radius:4px}
+</style>
+</head>
+<body>
+<header class="hdr"><h1>📊 <span>MNQ</span> Trading Journal</h1>
+<div class="hdr-actions">
+<div class="acct-toggle"><button class="acct-btn active" onclick="setAcct('all',this)">All</button><button class="acct-btn" onclick="setAcct('paper',this)">📝 Paper</button><button class="acct-btn" onclick="setAcct('live',this)">💰 Live</button></div>
+<button class="btn" onclick="backupData()">💾 Backup</button><button class="btn" onclick="document.getElementById('restoreFile').click()">📂 Restore</button><input type="file" id="restoreFile" accept=".json" style="display:none" onchange="restoreData(this)">
+<button class="btn" onclick="exportCSV()">📥 CSV</button><button class="btn btn-a" onclick="exportExcel()">📊 Excel</button><button class="btn btn-d btn-sm" onclick="clearAll()">🗑 Clear</button>
+</div></header>
+<div id="backupBanner" style="display:none;background:#d29922;color:#000;padding:8px 24px;font-size:13px;font-weight:500;text-align:center;cursor:pointer" onclick="backupData()">⚠️ You haven't backed up in over 3 days. Click here to save a backup now.</div>
+<div class="container">
+<div class="tabs"><button class="tab active" onclick="switchTab('import',this)">Import</button><button class="tab" onclick="switchTab('trades',this)">Trades</button><button class="tab" onclick="switchTab('analysis',this)">Analysis</button><button class="tab" onclick="switchTab('mistakes',this)">Mistakes</button></div>
+<div id="tab-import" class="tc active"><div class="sec"><h3>📋 Paste Your Trade Data</h3><p>Copy rows from your Excel journal, TradingView, or broker and paste below. Select which account before importing.</p>
+<div style="margin-bottom:12px"><label style="font-size:12px;font-weight:600;color:var(--t2)">IMPORT TO ACCOUNT:</label><br><select id="importAcct" style="margin-top:4px;padding:6px 12px;background:var(--bg0);border:1px solid var(--bdr);border-radius:6px;color:var(--t1);font-size:13px"><option value="paper">📝 Paper Trading</option><option value="live">💰 Live Brokerage</option></select></div>
+<textarea id="pasteArea" placeholder="Paste trade data here..."></textarea><div class="imp-act"><button class="btn btn-p" onclick="parseTrades()">🔍 Parse &amp; Import</button><button class="btn" onclick="document.getElementById('pasteArea').value=''">Clear</button><span id="importStatus" class="imp-st"></span></div></div><div class="sec"><h3>Preview</h3><div id="preview" style="font-size:13px;color:var(--t2)">No data parsed yet.</div></div></div>
+<div id="tab-trades" class="tc"><div class="fb"><select id="fDir" onchange="renderTrades()"><option value="">All Directions</option><option value="Long">Long</option><option value="Short">Short</option></select><select id="fSes" onchange="renderTrades()"><option value="">All Sessions</option><option value="London">London</option><option value="Asian">Asian</option><option value="NY">NY</option></select><select id="fRes" onchange="renderTrades()"><option value="">All Results</option><option value="win">Winners</option><option value="loss">Losers</option><option value="be">Breakeven</option></select><input type="date" id="fFrom" onchange="renderTrades()"><input type="date" id="fTo" onchange="renderTrades()"><span id="tradeCount" class="tc-count"></span></div><div id="tradesContainer"><div class="empty"><h3>No trades yet</h3><p>Import trades or add them manually.</p></div></div></div>
+<div id="tab-analysis" class="tc"><div id="analysisContainer"><div class="empty"><h3>No data to analyze</h3><p>Import some trades first.</p></div></div></div>
+<div id="tab-mistakes" class="tc"><div id="mistakesContainer"><div class="empty"><h3>No mistakes detected</h3><p>Import trades to see auto-detected patterns.</p></div></div></div>
+</div>
+<!-- EDIT MODAL -->
+<div class="mo" id="editModal"><div class="modal"><h3 id="modalTitle">Edit Trade</h3><input type="hidden" id="eId">
+<div class="fr"><div class="fg"><label>Account</label><select id="eAcct"><option value="paper">📝 Paper</option><option value="live">💰 Live</option></select></div><div class="fg"><label>Date</label><input type="date" id="eDate"></div></div>
+<div class="fr"><div class="fg"><label>Time</label><input type="time" id="eTime" step="1"></div><div class="fg"><label>Session</label><select id="eSes"><option value="">--</option><option>London</option><option>Asian</option><option>NY</option></select></div></div>
+<div class="fr"><div class="fg"><label>Direction</label><select id="eDir"><option value="Long">Long</option><option value="Short">Short</option></select></div><div class="fg"><label>Contracts</label><input type="number" id="eCon" min="1" value="1"></div></div>
+<div class="fr"><div class="fg"><label>Entry Price</label><input type="number" id="eEntry" step="0.25"></div><div class="fg"><label>Exit Price</label><input type="number" id="eExit" step="0.25"></div></div>
+<div class="fr"><div class="fg"><label>P&amp;L ($)</label><input type="number" id="ePnl" step="0.01"></div><div class="fg"><label>Basis Points at Entry</label><input type="number" id="eBps" step="0.1" placeholder="e.g. 124"></div></div>
+<div class="fr"><div class="fg"><label>Setup</label><select id="eSetup"><option value="">--</option><option>Double Top</option><option>Double Bottom</option><option>Engulfing Bullish</option><option>Engulfing Bearish</option><option>Rejection from Level</option><option>Move to Level</option><option>Breakout</option><option>Pullback</option><option>Scalp</option><option>Other</option></select></div><div class="fg"><label>Entry Timeframe</label><select id="eTF"><option value="">--</option><option>1min</option><option>2min</option><option>3min</option><option>5min</option><option>15min</option></select></div></div>
+<div class="fr"><div class="fg"><label>15M Confirmed?</label><select id="eConf"><option value="">--</option><option value="Y">✅ Yes</option><option value="N">❌ No</option></select></div><div class="fg"><label>Followed Plan?</label><select id="ePlan"><option value="">--</option><option value="Y">Yes</option><option value="N">No</option></select></div></div>
+<div class="fg"><label>Mistakes</label><div class="cbg" id="eMistakes">
+<label><input type="checkbox" value="No Plan"><span>No Plan</span></label>
+<label><input type="checkbox" value="No 15M Confirmation"><span>No 15M Confirmation</span></label>
+<label><input type="checkbox" value="No Stop Loss"><span>No Stop Loss</span></label>
+<label><input type="checkbox" value="Chased Entry"><span>Chased Entry</span></label>
+<label><input type="checkbox" value="Moved Stop"><span>Moved Stop</span></label>
+<label><input type="checkbox" value="Overtrading"><span>Overtrading</span></label>
+<label><input type="checkbox" value="Revenge Trade"><span>Revenge Trade</span></label>
+<label><input type="checkbox" value="Early Exit"><span>Early Exit</span></label>
+<label><input type="checkbox" value="Late Entry"><span>Late Entry</span></label>
+<label><input type="checkbox" value="Wrong Size"><span>Wrong Size</span></label>
+<label><input type="checkbox" value="FOMO"><span>FOMO</span></label>
+<label><input type="checkbox" value="Held Too Long"><span>Held Too Long</span></label>
+<label><input type="checkbox" value="Bad Stop Loss"><span>Bad Stop Loss</span></label>
+<label><input type="checkbox" value="Ignored Rules"><span>Ignored Rules</span></label>
+</div></div>
+<div class="fg"><label>Emotion</label><select id="eEmo"><option value="">--</option><option value="Calm">😌 Calm</option><option value="Confident">💪 Confident</option><option value="Anxious">😰 Anxious</option><option value="Frustrated">😤 Frustrated</option><option value="Excited">🤩 Excited</option><option value="Fearful">😨 Fearful</option><option value="Revenge">🔥 Revenge</option><option value="Bored">😐 Bored</option><option value="Sleepy">😴 Sleepy</option></select></div>
+<div class="fg"><label>Notes</label><textarea id="eNotes" rows="3" placeholder="What happened? What would you do differently?"></textarea></div>
+<div class="ma"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn btn-d btn-sm" id="delBtn" onclick="deleteTrade()">Delete</button><button class="btn btn-p" onclick="saveTrade()">Save</button></div></div></div>
+<button class="fab" onclick="openAdd()" title="Add trade manually">+</button>
+<script>
+const SK='mnq_journal_trades';let trades=JSON.parse(localStorage.getItem(SK)||'[]');let sortCol=null,sortDir='desc';let acctFilter='all';
+function save(){localStorage.setItem(SK,JSON.stringify(trades))}
+function gid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function setAcct(v,el){acctFilter=v;document.querySelectorAll('.acct-btn').forEach(b=>b.classList.remove('active'));el.classList.add('active');renderTrades();renderAnalysis();renderMistakes()}
+function getAcctTrades(){return acctFilter==='all'?trades:trades.filter(t=>t.account===acctFilter)}
+function switchTab(n,el){document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));document.querySelectorAll('.tc').forEach(t=>t.classList.remove('active'));el.classList.add('active');document.getElementById('tab-'+n).classList.add('active');if(n==='trades')renderTrades();if(n==='analysis')renderAnalysis();if(n==='mistakes')renderMistakes()}
+function pDate(v){if(!v)return '';v=String(v).trim();if(v.startsWith('1900'))return '';let m=v.match(/^(\d{1,2})-(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)$/i);if(m){const mo={jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11};return new Date(2026,mo[m[2].toLowerCase()],parseInt(m[1])).toISOString().slice(0,10)}m=v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);if(m)return m[3]+'-'+m[1].padStart(2,'0')+'-'+m[2].padStart(2,'0');m=v.match(/^(\d{4}-\d{2}-\d{2})/);if(m)return m[1];return ''}
+function pTime(v){if(!v)return '';v=String(v).trim();if(v.match(/^\d{4}-/))return '';let m=v.match(/^(\d{1,2}):(\d{2})\s*(am|pm)?$/i);if(m){let h=parseInt(m[1]),mn=m[2];if(m[3]){let a=m[3].toLowerCase();if(a==='pm'&&h<12)h+=12;if(a==='am'&&h===12)h=0}return String(h).padStart(2,'0')+':'+mn}m=v.match(/^(\d{2}):(\d{2}):\d{2}$/);if(m)return m[1]+':'+m[2];if(v.match(/[a-zA-Z]{2,}/))return '';return ''}
+function pDir(v){if(!v)return '';v=String(v).trim().toLowerCase();if(v==='buy'||v==='long')return 'Long';if(v==='sell'||v==='short')return 'Short';return ''}
+function pNum(v){if(!v&&v!==0)return null;v=String(v).trim().replace(/[$]/g,'').replace(',','.');let n=parseFloat(v);return isNaN(n)?null:n}
+function calcPnl(d,en,ex,c){if(!en||!ex||!c)return null;let p=d==='Long'?(ex-en):(en-ex);let m=2;if(en<6000)m=5;return Math.round(p*m*c*100)/100}
+function calcPts(d,en,ex){if(!en||!ex)return null;return d==='Long'?(ex-en):(en-ex)}
+
+function autoDetectMistakes(){
+if(trades.length<2)return;
+const wPnl=trades.filter(t=>t.pnl!==null&&t.pnl!==undefined);
+const losses=wPnl.filter(t=>t.pnl<0);
+const avgLoss=losses.length?losses.reduce((s,t)=>s+t.pnl,0)/losses.length:0;
+const sorted=[...trades].sort((a,b)=>{const da=(a.date||'')+(a.time||''),db=(b.date||'')+(b.time||'');return da<db?-1:da>db?1:0});
+for(let i=0;i<sorted.length;i++){const t=sorted[i];const auto=[];
+// Revenge: 3 consecutive losses same day
+if(i>=2&&t.pnl<0&&sorted[i-1].pnl<0&&sorted[i-2].pnl<0&&t.date===sorted[i-1].date&&t.date===sorted[i-2].date)auto.push('Possible Revenge Trade');
+// Overtrading: 6+ trades in a day with 60%+ losses
+if(t.pnl<0){const sd=sorted.filter(x=>x.date===t.date);const sdl=sd.filter(x=>x.pnl<0);if(sd.length>=6&&sdl.length/sd.length>=0.6)auto.push('Possible Overtrading')}
+// Wrong size: loss 2.5x worse than average
+if(t.pnl<0&&avgLoss<0&&t.pnl<avgLoss*2.5)auto.push('Possible Wrong Size/Moved Stop');
+// Notes-based
+if(t.notes){const n=t.notes.toLowerCase();
+if(n.includes('sleepy')||n.includes('tired')||n.includes('not focus'))auto.push('Not Focused (from notes)');
+if(n.includes('revenge'))auto.push('Revenge Trade (from notes)');
+if(n.includes('fomo'))auto.push('FOMO (from notes)');
+if(n.includes('no plan'))auto.push('No Plan (from notes)');
+if(n.includes('bad stop'))auto.push('Bad Stop Loss (from notes)');
+if(n.match(/\b(late entry|got in late|entered late|too late|late getting in|still late)\b/i))auto.push('Late Entry (from notes)')}
+if(t.plan==='N')auto.push('Did Not Follow Plan');
+if(t.confirmed==='N'&&t.pnl<0)auto.push('No 15M Confirmation');
+const real=trades.find(x=>x.id===t.id);if(real)real.autoMistakes=auto}save()}
+
+function parseTrades(){
+const raw=document.getElementById('pasteArea').value.trim();if(!raw){sSt('Nothing to parse.','var(--ylw)');return}
+const acct=document.getElementById('importAcct').value;
+const lines=raw.split('\n').map(l=>l.split('\t'));let imp=0,skip=0,lastD='';
+const f=lines[0].map(c=>c.trim().toLowerCase());
+const isH=f.some(c=>['date','time','direction','entry','exit','p&l','pnl','profit','result'].includes(c));
+const si=isH?1:0;
+for(let i=si;i<lines.length;i++){const cols=lines[i].map(c=>c.trim());if(cols.length<3||cols.every(c=>!c))continue;
+let dir='',date='',time='',entry=null,exit=null,con=null,pnl=null,pts=null,res='',notes='',plan='';
+for(let j=0;j<cols.length;j++){const v=cols[j];if(!v)continue;if(!dir&&pDir(v)){dir=pDir(v);continue}if(!date&&pDate(v)){date=pDate(v);continue}if(!time&&pTime(v)&&!pDate(v)){time=pTime(v);continue}if(v.match(/^(win|loss|lost)$/i)){res=v.toLowerCase().startsWith('w')?'WIN':'LOSS';continue}if(v.match(/^MNQ$/i))continue}
+if(!dir){skip++;continue}
+const nums=[];for(let j=0;j<cols.length;j++){const n=pNum(cols[j]);if(n!==null&&!pDir(cols[j])&&!pDate(cols[j])&&!cols[j].match(/^(win|loss|lost|MNQ|Y|N)$/i))nums.push({i:j,v:n})}
+const prices=nums.filter(n=>n.v>1000);if(prices.length>=2){entry=prices[0].v;exit=prices[1].v}else if(prices.length===1){entry=prices[0].v}
+const cc=nums.filter(n=>n.v>=1&&n.v<=10&&Number.isInteger(n.v)&&n.v<1000);if(cc.length>0){for(const c of cc){if(c.v!==entry&&c.v!==exit){con=c.v;break}}}if(!con)con=1;
+const pc=nums.filter(n=>Math.abs(n.v)<1000&&n.v!==entry&&n.v!==exit&&n.v!==con);
+if(pc.length>=2){pts=pc[0].v;pnl=pc[1].v}else if(pc.length===1){pnl=pc[0].v}
+if(pnl===null&&entry&&exit)pnl=calcPnl(dir,entry,exit,con);
+if(!pts&&entry&&exit)pts=calcPts(dir,entry,exit);
+if(date)lastD=date;else date=lastD;
+if(!res&&pnl!==null)res=pnl>0?'WIN':pnl<0?'LOSS':'BE';
+for(let j=cols.length-1;j>=0;j--){const v=cols[j];if(v&&v.length>10&&!pNum(v)&&!pDir(v)&&!pDate(v)&&!v.match(/^(win|loss|lost|MNQ|Y|N)$/i)){notes=v;break}}
+for(let j=0;j<cols.length;j++){if(cols[j].match(/^[YN]$/i)){plan=cols[j].toUpperCase();break}}
+if(!entry||!exit){skip++;continue}
+// Duplicate detection: skip if same date+direction+entry+exit already exists
+const isDup=trades.some(x=>x.date===date&&x.direction===dir&&x.entry===entry&&x.exit===exit);
+if(isDup){skip++;continue}
+trades.push({id:gid(),account:acct,date,time,direction:dir,entry,exit,contracts:con,points:pts,pnl:pnl||0,result:res,setup:'',plan,notes,session:'',mistakes:[],autoMistakes:[],emotion:'',confirmed:'',timeframe:'',basisPoints:null,createdAt:new Date().toISOString()});imp++}
+save();autoDetectMistakes();sSt('Imported '+imp+' trades to '+(acct==='paper'?'📝 Paper':'💰 Live')+(skip?', skipped '+skip+' rows':''),'var(--grn)');showPrev(imp)}
+function sSt(m,c){const e=document.getElementById('importStatus');e.textContent=m;e.style.color=c||'var(--t2)'}
+function showPrev(cnt){const el=document.getElementById('preview');const r=trades.slice(-cnt);if(!r.length){el.textContent='No data parsed yet.';return}
+let h='<table><tr><th>Acct</th><th>Date</th><th>Time</th><th>Dir</th><th>Entry</th><th>Exit</th><th>Pts</th><th>P&L</th><th>Notes</th></tr>';
+r.forEach(t=>{const pc=t.pnl>=0?'pnl-pos':'pnl-neg';const ac=t.account==='live'?'tag-acct-live':'tag-acct-paper';h+='<tr><td><span class="tag '+ac+'">'+(t.account==='live'?'Live':'Paper')+'</span></td><td>'+t.date+'</td><td>'+t.time+'</td><td>'+t.direction+'</td><td>'+(t.entry||'')+'</td><td>'+(t.exit||'')+'</td><td>'+(t.points?.toFixed(2)||'')+'</td><td class="'+pc+'">$'+(t.pnl?.toFixed(2)||'0.00')+'</td><td style="white-space:normal;max-width:250px">'+(t.notes||'')+'</td></tr>'});
+h+='</table>';el.innerHTML=h}
+
+function getFiltered(){let l=getAcctTrades();const d=document.getElementById('fDir').value,s=document.getElementById('fSes').value,r=document.getElementById('fRes').value,fr=document.getElementById('fFrom').value,to=document.getElementById('fTo').value;
+if(d)l=l.filter(t=>t.direction===d);if(s)l=l.filter(t=>t.session===s);if(r==='win')l=l.filter(t=>t.pnl>0);else if(r==='loss')l=l.filter(t=>t.pnl<0);else if(r==='be')l=l.filter(t=>t.pnl===0);
+if(fr)l=l.filter(t=>t.date>=fr);if(to)l=l.filter(t=>t.date<=to);
+if(sortCol!==null)l.sort((a,b)=>{let va=a[sortCol],vb=b[sortCol];if(typeof va==='string')va=(va||'').toLowerCase();if(typeof vb==='string')vb=(vb||'').toLowerCase();if(va<vb)return sortDir==='asc'?-1:1;if(va>vb)return sortDir==='asc'?1:-1;return 0});return l}
+function renderTrades(){const l=getFiltered(),el=document.getElementById('tradesContainer');document.getElementById('tradeCount').textContent=l.length+' trade'+(l.length!==1?'s':'');
+if(!l.length){el.innerHTML='<div class="empty"><h3>No trades match filters</h3></div>';return}
+let h='<div class="tw"><table><tr><th>Acct</th><th onclick="srt(\'date\')">Date</th><th onclick="srt(\'time\')">Time</th><th onclick="srt(\'direction\')">Dir</th><th onclick="srt(\'entry\')">Entry</th><th onclick="srt(\'exit\')">Exit</th><th onclick="srt(\'contracts\')">Qty</th><th onclick="srt(\'points\')">Pts</th><th onclick="srt(\'pnl\')">P&L</th><th>Result</th><th>Session</th><th>Setup</th><th>15M?</th><th>BPS</th><th>Mistakes</th><th>Notes</th><th></th></tr>';
+l.forEach(t=>{const pc=t.pnl>0?'pnl-pos':t.pnl<0?'pnl-neg':'',dc=t.direction==='Long'?'dir-l':'dir-s',rc=t.result==='WIN'?'pnl-pos':t.result==='LOSS'?'pnl-neg':'',ac=t.account==='live'?'tag-acct-live':'tag-acct-paper';
+h+='<tr><td><span class="tag '+ac+'">'+(t.account==='live'?'Live':'Paper')+'</span></td><td>'+(t.date||'—')+'</td><td>'+(t.time||'—')+'</td><td><span class="'+dc+'">'+t.direction+'</span></td><td>'+(t.entry?.toFixed(2)||'—')+'</td><td>'+(t.exit?.toFixed(2)||'—')+'</td><td>'+t.contracts+'</td><td>'+(t.points?.toFixed(2)||'—')+'</td><td class="'+pc+'">$'+(t.pnl?.toFixed(2)||'0.00')+'</td><td class="'+rc+'">'+(t.result||'—')+'</td><td>'+(t.session?'<span class="tag tag-ses">'+t.session+'</span>':'—')+'</td><td>'+(t.setup?'<span class="tag tag-set">'+t.setup+'</span>':'—')+'</td><td>'+(t.confirmed==='Y'?'✅':t.confirmed==='N'?'❌':'—')+'</td><td>'+(t.basisPoints||'—')+'</td><td style="white-space:normal">'+((t.mistakes||[]).map(m=>'<span class="tag tag-mis">'+m+'</span>').join(''))+((t.autoMistakes||[]).map(m=>'<span class="tag tag-auto">⚡'+m+'</span>').join(''))+(!(t.mistakes||[]).length&&!(t.autoMistakes||[]).length?'—':'')+'</td><td style="white-space:normal;max-width:160px;font-size:11px;color:var(--t2)">'+(t.notes||'')+'</td><td><button class="btn btn-sm" onclick="openEdit(\''+t.id+'\')">✏️</button></td></tr>'});
+h+='</table></div>';el.innerHTML=h}
+function srt(c){if(sortCol===c)sortDir=sortDir==='asc'?'desc':'asc';else{sortCol=c;sortDir='desc'}renderTrades()}
+function openEdit(id){const t=trades.find(x=>x.id===id);if(!t)return;document.getElementById('modalTitle').textContent='Edit Trade';document.getElementById('delBtn').style.display='';document.getElementById('eId').value=id;document.getElementById('eAcct').value=t.account||'paper';document.getElementById('eDate').value=t.date||'';document.getElementById('eTime').value=t.time||'';document.getElementById('eDir').value=t.direction||'Long';document.getElementById('eCon').value=t.contracts||1;document.getElementById('eEntry').value=t.entry||'';document.getElementById('eExit').value=t.exit||'';document.getElementById('ePnl').value=t.pnl||'';document.getElementById('eSes').value=t.session||'';document.getElementById('eSetup').value=t.setup||'';document.getElementById('ePlan').value=t.plan||'';document.getElementById('eConf').value=t.confirmed||'';document.getElementById('eTF').value=t.timeframe||'';document.getElementById('eBps').value=t.basisPoints||'';document.getElementById('eEmo').value=t.emotion||'';document.getElementById('eNotes').value=t.notes||'';document.querySelectorAll('#eMistakes input').forEach(cb=>{cb.checked=(t.mistakes||[]).includes(cb.value)});document.getElementById('editModal').classList.add('active')}
+function openAdd(){document.getElementById('modalTitle').textContent='Add Trade';document.getElementById('delBtn').style.display='none';document.getElementById('eId').value='';document.getElementById('eAcct').value='paper';document.getElementById('eDate').value=new Date().toISOString().slice(0,10);document.getElementById('eTime').value='';document.getElementById('eDir').value='Long';document.getElementById('eCon').value=1;document.getElementById('eEntry').value='';document.getElementById('eExit').value='';document.getElementById('ePnl').value='';document.getElementById('eSes').value='';document.getElementById('eSetup').value='';document.getElementById('ePlan').value='';document.getElementById('eConf').value='';document.getElementById('eTF').value='';document.getElementById('eBps').value='';document.getElementById('eEmo').value='';document.getElementById('eNotes').value='';document.querySelectorAll('#eMistakes input').forEach(cb=>cb.checked=false);document.getElementById('editModal').classList.add('active')}
+function closeModal(){document.getElementById('editModal').classList.remove('active')}
+function saveTrade(){const id=document.getElementById('eId').value;const mistakes=[];document.querySelectorAll('#eMistakes input:checked').forEach(cb=>mistakes.push(cb.value));const entry=parseFloat(document.getElementById('eEntry').value)||null;const exit=parseFloat(document.getElementById('eExit').value)||null;const con=parseInt(document.getElementById('eCon').value)||1;const dir=document.getElementById('eDir').value;let pnl=parseFloat(document.getElementById('ePnl').value);if(isNaN(pnl)&&entry&&exit)pnl=calcPnl(dir,entry,exit,con);if(isNaN(pnl))pnl=0;const pts=entry&&exit?calcPts(dir,entry,exit):null;const result=pnl>0?'WIN':pnl<0?'LOSS':'BE';
+const data={account:document.getElementById('eAcct').value,date:document.getElementById('eDate').value,time:document.getElementById('eTime').value,direction:dir,entry,exit,contracts:con,points:pts,pnl,result,session:document.getElementById('eSes').value,setup:document.getElementById('eSetup').value,plan:document.getElementById('ePlan').value,confirmed:document.getElementById('eConf').value,timeframe:document.getElementById('eTF').value,basisPoints:parseFloat(document.getElementById('eBps').value)||null,emotion:document.getElementById('eEmo').value,notes:document.getElementById('eNotes').value,mistakes};
+if(id){const idx=trades.findIndex(t=>t.id===id);if(idx>=0)Object.assign(trades[idx],data)}else{data.id=gid();data.createdAt=new Date().toISOString();trades.push(data)}save();autoDetectMistakes();closeModal();renderTrades()}
+function deleteTrade(){const id=document.getElementById('eId').value;if(!id||!confirm('Delete this trade?'))return;trades=trades.filter(t=>t.id!==id);save();closeModal();renderTrades()}
+function clearAll(){if(!confirm('Delete ALL trades? Cannot be undone.'))return;trades=[];localStorage.removeItem(SK);save();renderTrades();renderAnalysis();renderMistakes();document.getElementById('preview').textContent='No data parsed yet.';document.getElementById('importStatus').textContent='Cleared all trades.';document.getElementById('importStatus').style.color='var(--ylw)'}
+function statCard(l,v,s,ic,vc){const c=vc?' class="'+vc+'"':ic?' class="'+s+'"':'';const sh=ic?'':(s?'<div class="ss">'+s+'</div>':'');return '<div class="sc"><div class="sl">'+l+'</div><div class="sv"'+c+'>'+v+'</div>'+sh+'</div>'}
+
+function renderAnalysis(){const el=document.getElementById('analysisContainer');const t=getAcctTrades().filter(x=>x.pnl!==null);
+if(!t.length){el.innerHTML='<div class="empty"><h3>No data to analyze</h3></div>';return}
+const w=t.filter(x=>x.pnl>0),lo=t.filter(x=>x.pnl<0),tp=t.reduce((s,x)=>s+(x.pnl||0),0);
+const aw=w.length?w.reduce((s,x)=>s+x.pnl,0)/w.length:0,al=lo.length?Math.abs(lo.reduce((s,x)=>s+x.pnl,0)/lo.length):0;
+const wr=t.length?(w.length/t.length*100):0,pf=al>0?(w.reduce((s,x)=>s+x.pnl,0)/Math.abs(lo.reduce((s,x)=>s+x.pnl,0))):0;
+const bt=Math.max(...t.map(x=>x.pnl)),wt=Math.min(...t.map(x=>x.pnl));
+const avgPts=t.filter(x=>x.points!==null).length?t.filter(x=>x.points!==null).reduce((s,x)=>s+(x.points||0),0)/t.filter(x=>x.points!==null).length:0;
+let mws=0,mls=0,cw=0,cl=0;t.forEach(x=>{if(x.pnl>0){cw++;cl=0;mws=Math.max(mws,cw)}else if(x.pnl<0){cl++;cw=0;mls=Math.max(mls,cl)}else{cw=0;cl=0}});
+let h='<div class="sg">';
+h+=statCard('Total Trades',t.length,w.length+'W / '+lo.length+'L');
+h+=statCard('Win Rate',wr.toFixed(1)+'%',wr>=50?'✅ Above 50%':'⚠️ Below 50%');
+h+=statCard('Total P&L','$'+tp.toFixed(2),tp>=0?'pnl-pos':'pnl-neg',true);
+h+=statCard('Avg Win','$'+aw.toFixed(2),'',false,'pnl-pos');
+h+=statCard('Avg Loss','-$'+al.toFixed(2),'',false,'pnl-neg');
+h+=statCard('Profit Factor',pf.toFixed(2),pf>=1.5?'✅ Good':pf>=1?'⚠️ Marginal':'❌ Negative');
+h+=statCard('Avg Pts/Trade',avgPts.toFixed(2)+' pts','Per trade average');
+h+=statCard('Best Trade','$'+bt.toFixed(2),'',false,'pnl-pos');
+h+=statCard('Worst Trade','$'+wt.toFixed(2),'',false,'pnl-neg');
+h+=statCard('Win Streak',mws,'Max consecutive');
+h+=statCard('Loss Streak',mls,'Max consecutive');
+h+='</div><div class="cg">';
+// Day of week
+h+='<div class="cc"><h4>P&L by Day of Week</h4><div class="bc">';
+const days=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],byD={};
+t.forEach(x=>{if(!x.date)return;const d=new Date(x.date),dy=days[d.getDay()];if(!byD[dy])byD[dy]={p:0,c:0};byD[dy].p+=x.pnl||0;byD[dy].c++});
+const mdp=Math.max(...Object.values(byD).map(d=>Math.abs(d.p)),1);
+['Mon','Tue','Wed','Thu','Fri'].forEach(dy=>{const d=byD[dy]||{p:0,c:0};const pc=Math.abs(d.p)/mdp*100;
+h+='<div class="br"><div class="bl">'+dy+'</div><div class="bt"><div class="bf '+(d.p>=0?'g':'r')+'" style="width:'+Math.max(pc,5)+'%">$'+d.p.toFixed(0)+' ('+d.c+')</div></div></div>'});
+h+='</div></div>';
+// Long vs Short
+h+='<div class="cc"><h4>Long vs Short</h4><div class="bc">';
+const longs=t.filter(x=>x.direction==='Long'),shorts=t.filter(x=>x.direction==='Short');
+const lp=longs.reduce((s,x)=>s+(x.pnl||0),0),sp=shorts.reduce((s,x)=>s+(x.pnl||0),0);
+const lwr=longs.length?(longs.filter(x=>x.pnl>0).length/longs.length*100).toFixed(0):0;
+const swr=shorts.length?(shorts.filter(x=>x.pnl>0).length/shorts.length*100).toFixed(0):0;
+const lavg=longs.filter(x=>x.points).length?(longs.filter(x=>x.points).reduce((s,x)=>s+x.points,0)/longs.filter(x=>x.points).length).toFixed(1):'—';
+const savg=shorts.filter(x=>x.points).length?(shorts.filter(x=>x.points).reduce((s,x)=>s+x.points,0)/shorts.filter(x=>x.points).length).toFixed(1):'—';
+h+='<div class="br"><div class="bl">Long ('+longs.length+')</div><div class="bt"><div class="bf '+(lp>=0?'g':'r')+'" style="width:60%">$'+lp.toFixed(0)+' | '+lwr+'% WR | '+lavg+' avg pts</div></div></div>';
+h+='<div class="br"><div class="bl">Short ('+shorts.length+')</div><div class="bt"><div class="bf '+(sp>=0?'g':'r')+'" style="width:60%">$'+sp.toFixed(0)+' | '+swr+'% WR | '+savg+' avg pts</div></div></div>';
+h+='</div></div>';
+// Session
+h+='<div class="cc"><h4>P&L by Session</h4><div class="bc">';
+const byS={};t.forEach(x=>{const s=x.session||'Untagged';if(!byS[s])byS[s]={p:0,c:0};byS[s].p+=x.pnl||0;byS[s].c++});
+const msp=Math.max(...Object.values(byS).map(d=>Math.abs(d.p)),1);
+Object.entries(byS).sort((a,b)=>b[1].p-a[1].p).forEach(([s,d])=>{const pc=Math.abs(d.p)/msp*100;
+h+='<div class="br"><div class="bl">'+s+'</div><div class="bt"><div class="bf '+(d.p>=0?'g':'r')+'" style="width:'+Math.max(pc,5)+'%">$'+d.p.toFixed(0)+' ('+d.c+')</div></div></div>'});
+h+='</div></div>';
+// Equity
+h+='<div class="cc"><h4>Equity Curve</h4><canvas id="eqC" class="eq-canvas"></canvas></div></div>';
+el.innerHTML=h;drawEq()}
+
+function drawEq(){const cv=document.getElementById('eqC');if(!cv)return;const ctx=cv.getContext('2d');const r=cv.parentElement.getBoundingClientRect();cv.width=r.width-40;cv.height=200;
+const t=getAcctTrades().filter(x=>x.pnl!==null);if(t.length<2)return;let cum=[0];t.forEach(x=>cum.push(cum[cum.length-1]+(x.pnl||0)));
+const mn=Math.min(...cum),mx=Math.max(...cum),rng=mx-mn||1,w=cv.width,h=cv.height,p=10;
+ctx.strokeStyle='#30363d';ctx.lineWidth=0.5;for(let i=0;i<=4;i++){const y=p+(h-2*p)*i/4;ctx.beginPath();ctx.moveTo(p,y);ctx.lineTo(w-p,y);ctx.stroke()}
+const zy=p+(h-2*p)*(1-(0-mn)/rng);ctx.strokeStyle='#8b949e';ctx.lineWidth=1;ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(p,zy);ctx.lineTo(w-p,zy);ctx.stroke();ctx.setLineDash([]);
+ctx.beginPath();ctx.strokeStyle='#58a6ff';ctx.lineWidth=2;cum.forEach((v,i)=>{const x=p+(w-2*p)*i/(cum.length-1);const y=p+(h-2*p)*(1-(v-mn)/rng);if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)});ctx.stroke();
+ctx.lineTo(p+(w-2*p),zy);ctx.lineTo(p,zy);ctx.closePath();const gr=ctx.createLinearGradient(0,0,0,h);gr.addColorStop(0,'rgba(88,166,255,.15)');gr.addColorStop(1,'rgba(88,166,255,0)');ctx.fillStyle=gr;ctx.fill();
+ctx.fillStyle='#8b949e';ctx.font='11px sans-serif';ctx.fillText('$'+mx.toFixed(0),2,p+10);ctx.fillText('$'+mn.toFixed(0),2,h-p);
+const fp=cum[cum.length-1];ctx.fillStyle=fp>=0?'#3fb950':'#f85149';ctx.font='bold 12px sans-serif';ctx.fillText('$'+fp.toFixed(2),w-90,p+10)}
+
+function renderMistakes(){const el=document.getElementById('mistakesContainer');const at=getAcctTrades();
+const tg=at.filter(t=>(t.mistakes&&t.mistakes.length>0)||(t.autoMistakes&&t.autoMistakes.length>0));
+if(!tg.length){el.innerHTML='<div class="empty"><h3>No mistakes detected</h3><p>Import more trades for auto-detection, or edit trades to tag mistakes manually.</p></div>';return}
+const cts={},pnlM={};tg.forEach(t=>{const all=[...(t.mistakes||[]),...(t.autoMistakes||[])];all.forEach(m=>{cts[m]=(cts[m]||0)+1;pnlM[m]=(pnlM[m]||0)+(t.pnl||0)})});
+const srt=Object.entries(cts).sort((a,b)=>b[1]-a[1]);
+const mp=tg.reduce((s,t)=>s+(t.pnl||0),0);
+let h='<div class="sg">';
+h+=statCard('Trades w/ Mistakes',tg.length,(at.length?(tg.length/at.length*100).toFixed(0):0)+'% of all');
+h+=statCard('Most Common',srt[0]?.[0]||'—',srt[0]?.[1]+' times');
+h+=statCard('Mistake P&L','$'+mp.toFixed(2),(mp>=0?'Net positive':'Cost of mistakes')+' (unique trades only)');
+h+='</div><p style="color:var(--t2);font-size:12px;margin-bottom:12px">⚠️ Individual cards below may overlap — one trade can appear in multiple categories. The summary above counts each trade only once.</p>';
+h+='<h4 style="color:var(--t2);margin-bottom:12px;font-size:13px">Click a card to see all trades with that mistake</h4><div class="mis-cards">';
+srt.forEach(([m,c])=>{const mT=tg.filter(t=>[...(t.mistakes||[]),...(t.autoMistakes||[])].includes(m));const mP=mT.reduce((s,t)=>s+(t.pnl||0),0);const mW=mT.filter(t=>t.pnl>0).length;const mWr=mT.length?(mW/mT.length*100).toFixed(0):0;
+h+='<div class="mis-card" onclick="this.classList.toggle(\'expanded\')"><div class="mis-card-head"><span class="mis-card-name">'+m+'</span><span class="mis-card-count '+(mP>=0?'pnl-pos':'pnl-neg')+'">'+c+'x</span></div>';
+h+='<div class="mis-card-stats"><span>'+mT.length+' trade'+(mT.length!==1?'s':'')+'</span><span>P&L: <strong class="'+(mP>=0?'pnl-pos':'pnl-neg')+'">$'+mP.toFixed(2)+'</strong></span><span>WR: '+mWr+'%</span></div>';
+h+='<div class="mis-card-trades">';
+mT.forEach(t=>{const pc=t.pnl>=0?'pnl-pos':'pnl-neg';h+='<div class="mis-trade-row"><div class="mis-trade-info"><span>'+(t.date||'—')+' '+(t.time||'')+'</span> <span class="'+(t.direction==='Long'?'dir-l':'dir-s')+'">'+t.direction+'</span> <span class="'+pc+'">$'+(t.pnl?.toFixed(2)||'0')+'</span>';if(t.notes)h+='<div class="mis-trade-note">'+t.notes+'</div>';h+='</div><button class="btn btn-sm" onclick="event.stopPropagation();openEdit(\''+t.id+'\')">✏️</button></div>'});
+h+='</div></div>'});
+h+='</div>';
+const et=at.filter(t=>t.emotion);if(et.length){h+='<div class="cc" style="margin-top:16px"><h4>Performance by Emotion</h4><div class="bc">';
+const byE={};et.forEach(t=>{if(!byE[t.emotion])byE[t.emotion]={p:0,c:0,w:0};byE[t.emotion].p+=t.pnl||0;byE[t.emotion].c++;if(t.pnl>0)byE[t.emotion].w++});
+const mep=Math.max(...Object.values(byE).map(d=>Math.abs(d.p)),1);
+Object.entries(byE).sort((a,b)=>b[1].p-a[1].p).forEach(([e,d])=>{const pc=Math.abs(d.p)/mep*100;const wr=(d.w/d.c*100).toFixed(0);
+h+='<div class="br"><div class="bl">'+e+'</div><div class="bt"><div class="bf '+(d.p>=0?'g':'r')+'" style="width:'+Math.max(pc,8)+'%">$'+d.p.toFixed(0)+' | '+wr+'% WR ('+d.c+')</div></div></div>'});
+h+='</div></div>'}
+el.innerHTML=h}
+
+function exportCSV(){const t=getAcctTrades();if(!t.length){alert('No trades to export.');return}
+const hd=['Account','Date','Time','Direction','Entry','Exit','Contracts','Points','P&L','Result','Session','Setup','Timeframe','15M Confirmed','Basis Points','Plan','Mistakes','Auto Mistakes','Emotion','Notes'];
+let csv=hd.join(',')+'\n';t.forEach(r=>{csv+=[r.account,r.date,r.time,r.direction,r.entry,r.exit,r.contracts,r.points||'',r.pnl,r.result,r.session,r.setup,r.timeframe,r.confirmed,r.basisPoints||'',r.plan,'"'+(r.mistakes||[]).join('; ')+'"','"'+(r.autoMistakes||[]).join('; ')+'"',r.emotion,'"'+(r.notes||'').replace(/"/g,'""')+'"'].join(',')+'\n'});
+dl(csv,'mnq-journal-'+new Date().toISOString().slice(0,10)+'.csv','text/csv')}
+function exportExcel(){const t=getAcctTrades();if(!t.length){alert('No trades to export.');return}
+const hd=['Account','Date','Time','Direction','Entry','Exit','Contracts','Points','P&L ($)','Result','Session','Setup','Timeframe','15M Confirmed','Basis Points','Followed Plan','Mistakes','Auto Mistakes','Emotion','Notes'];
+let tsv=hd.join('\t')+'\n';t.forEach(r=>{tsv+=[r.account,r.date,r.time,r.direction,r.entry,r.exit,r.contracts,r.points||'',r.pnl,r.result,r.session,r.setup,r.timeframe,r.confirmed,r.basisPoints||'',r.plan,(r.mistakes||[]).join('; '),(r.autoMistakes||[]).join('; '),r.emotion,(r.notes||'').replace(/\t/g,' ')].join('\t')+'\n'});
+const w=t.filter(r=>r.pnl>0),lo=t.filter(r=>r.pnl<0),tp=t.reduce((s,r)=>s+(r.pnl||0),0);
+tsv+='\n\nSUMMARY\nTotal Trades\t'+t.length+'\nWins\t'+w.length+'\nLosses\t'+lo.length+'\nWin Rate\t'+(w.length/t.length*100).toFixed(1)+'%\nTotal P&L\t$'+tp.toFixed(2)+'\nAvg Win\t$'+(w.length?(w.reduce((s,r)=>s+r.pnl,0)/w.length).toFixed(2):'0')+'\nAvg Loss\t$'+(lo.length?(lo.reduce((s,r)=>s+r.pnl,0)/lo.length).toFixed(2):'0')+'\nProfit Factor\t'+(lo.length?(w.reduce((s,r)=>s+r.pnl,0)/Math.abs(lo.reduce((s,r)=>s+r.pnl,0))).toFixed(2):'N/A')+'\n';
+dl(tsv,'mnq-journal-'+new Date().toISOString().slice(0,10)+'.xls','application/vnd.ms-excel')}
+function dl(c,f,t){const b=new Blob([c],{type:t});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=f;document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(u)}
+function backupData(){const data={version:2,exportDate:new Date().toISOString(),tradeCount:trades.length,trades};dl(JSON.stringify(data,null,2),'mnq-journal-backup-'+new Date().toISOString().slice(0,10)+'.json','application/json');localStorage.setItem('mnq_last_backup',new Date().toISOString());document.getElementById('backupBanner').style.display='none'}
+function restoreData(input){const file=input.files[0];if(!file)return;const reader=new FileReader();reader.onload=function(e){try{const data=JSON.parse(e.target.result);if(!data.trades||!Array.isArray(data.trades)){alert('Invalid backup file.');return}if(trades.length){if(!confirm('Replace '+trades.length+' existing trades with '+data.trades.length+' from backup?'))return}trades=data.trades;save();autoDetectMistakes();alert('Restored '+data.trades.length+' trades from backup.');renderTrades();renderAnalysis();renderMistakes()}catch(err){alert('Error: '+err.message)}};reader.readAsText(file);input.value=''}
+document.getElementById('editModal').addEventListener('click',function(e){if(e.target===this)closeModal()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeModal()});
+if(trades.length)autoDetectMistakes();
+(function(){const last=localStorage.getItem('mnq_last_backup');if(!last&&trades.length>0){document.getElementById('backupBanner').style.display='block';return}if(last&&trades.length>0){if((Date.now()-new Date(last).getTime())/(1000*60*60*24)>3)document.getElementById('backupBanner').style.display='block'}})();
+</script>
+</body>
+</html>
